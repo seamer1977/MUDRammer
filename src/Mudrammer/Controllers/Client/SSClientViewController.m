@@ -981,6 +981,9 @@ typedef void (^SPLSettingsCloseBlock) (void);
             [self.mudView setEditable:YES];
             [self.mudView setKeyboardPanningEnabled:YES];
 
+            // Send initial dimensions immediately after connect so NAWS-capable servers can size output without waiting for rotation.
+            [self sendNAWS];
+
             self.tickerIdentifier = [self.tickerManager enableAndObserveTickersForWorld:currentWorld
                                                                             tickerBlock:^(NSManagedObjectID *tickerId)
             {

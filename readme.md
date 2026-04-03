@@ -24,7 +24,7 @@ MUDRammer has been my personal passion project for years. It is an experiment to
 
 ## Getting Started
 
-You'll need Xcode 6.3 or newer.
+You'll need a modern Xcode toolchain (Xcode 26+ recommended for current App Store submission requirements).
 
 1. [Install Homebrew](http://brew.sh) if needed, and then `brew update && brew install objc-codegenutils`
 2. Clone this repo: `git clone https://github.com/splinesoft/MUDRammer.git && cd MUDRammer`
@@ -42,10 +42,12 @@ Additional `rake` tasks include:
 | `rake lint` | Lints MUDRammer with various static analyzers. |
 | `rake code` | Generates and prints a single code redeemable on the iTunes store for a free copy of MUDRammer. |
 | `rake ws` | Strips trailing whitespace from all project source files. Requires [these Swift playgrounds](https://github.com/jhersh/playgrounds). |
+| `rake ios_audit` | Runs a quick grep-based modernization audit for deployment target and deprecated API usage. |
 
 ## Notes
 
-- MUDRammer builds with the iOS 8 SDK and has a minimum deployment target of iOS 7. MUDRammer will soon build with the iOS 9 SDK and require a minimum deployment target of iOS 8: [#254](https://github.com/splinesoft/MUDRammer/pull/254)
+- Historical note: this repository originally targeted iOS 7/8-era SDKs. For a modern revival in 2026, plan around a current deployment target (for example iOS 15+) and current Xcode SDK/tooling updates across project files, dependencies, and CI.
+- Current Apple platform tooling has moved to the iOS 26 generation (with Xcode 26.x in active use). For a modern revival, align SDK/toolchain choices with the latest Apple requirements at build and submission time.
 - The project's `CFBundleShortVersionString` is `trolololol` and its `CFBundleVersion` is `1337`. These values are intentionally obvious to indicate Debug builds. The correct marketing version and build numbers are filled in by Jenkins at release build time by [my build script, SSBuild](https://github.com/splinesoft/SSBuild).
 - MUDRammer has a separate app icon to distinguish Debug builds, [no code required!](http://list.her.sh/beta-app-icons)
 

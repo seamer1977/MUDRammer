@@ -37,7 +37,8 @@ static const telnet_telopt_t SPLTelOpts[] = {
     { TELNET_TELOPT_COMPRESS,  TELNET_WONT, TELNET_DONT },
     { TELNET_TELOPT_COMPRESS2, TELNET_WILL, TELNET_DO },
     { TELNET_TELOPT_ZMP,       TELNET_WONT, TELNET_DONT },
-    { TELNET_TELOPT_MSSP,      TELNET_WILL, TELNET_DO },
+    // MSSP is server-originated metadata: client should accept server WILL with DO, but not advertise WILL itself.
+    { TELNET_TELOPT_MSSP,      TELNET_WONT, TELNET_DO },
     { TELNET_TELOPT_BINARY,    TELNET_WONT, TELNET_DONT },
     { TELNET_TELOPT_NAWS,      TELNET_WILL, TELNET_DO },
     { -1, 0, 0 }
@@ -305,21 +306,25 @@ CG_INLINE void SPLTelnetEventHandler(telnet_t *telnet,
     DLog(@"SEND NAWS %@", NSStringFromCGSize(size));
 
     // IAC SB NAWS 0 80 0 24 IAC SE
-    NSUInteger width = (NSUInteger)size.width;
-
-    if (width >= UINT8_MAX) {
-        width = UINT8_MAX - 1;
+    NSUInteger width = size.width > 0 ? (NSUInteger)size.width : 0;
+    if (width > UINT16_MAX) {
+        width = UINT16_MAX;
     }
 
-    NSUInteger height = (NSUInteger)size.height;
-
-    if (height >= UINT8_MAX) {
-        height = UINT8_MAX - 1;
+    NSUInteger height = size.height > 0 ? (NSUInteger)size.height : 0;
+    if (height > UINT16_MAX) {
+        height = UINT16_MAX;
     }
 
-    char message[4] = { 0, (char) width, 0, (char) height };
+    // RFC 1073 NAWS uses two network-order bytes per dimension.
+    unsigned char message[4] = {
+        (unsigned char)((width >> 8) & 0xFF),
+        (unsigned char)(width & 0xFF),
+        (unsigned char)((height >> 8) & 0xFF),
+        (unsigned char)(height & 0xFF),
+    };
 
-    telnet_subnegotiation(self.spl_telnet_t, TELNET_TELOPT_NAWS, message, 4);
+    telnet_subnegotiation(self.spl_telnet_t, TELNET_TELOPT_NAWS, (const char *)message, 4);
 }
 
 #pragma mark - Telnet Events
@@ -335,6 +340,7 @@ CG_INLINE void SPLTelnetEventHandler(telnet_t *telnet,
     telnet_negotiate(self.spl_telnet_t, TELNET_WILL, TELNET_TELOPT_TTYPE);
     telnet_negotiate(self.spl_telnet_t, TELNET_DO, TELNET_TELOPT_SGA);
     telnet_negotiate(self.spl_telnet_t, TELNET_WILL, TELNET_TELOPT_NAWS);
+    telnet_negotiate(self.spl_telnet_t, TELNET_DO, TELNET_TELOPT_MSSP);
 }
 
 - (void)receivedSocketData:(NSData *)data {
