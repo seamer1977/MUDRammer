@@ -144,6 +144,12 @@ task :lint do
   end
 end
 
+
+desc 'Run a quick iOS modernization audit (no Xcode UI required)'
+task :ios_audit do
+  sh 'bash scripts/ios_audit.sh'
+end
+
 desc 'Run lint and tests'
 task :ci do
   Rake::Task["setup"].execute
