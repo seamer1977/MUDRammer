@@ -71,7 +71,7 @@
     [_numberFormatter setMaximumFractionDigits:[self decimalElement].fractionDigits];
     [_numberFormatter setMinimumFractionDigits:[self decimalElement].fractionDigits];
     float parsedValue = [_numberFormatter numberFromString:result].floatValue;
-    [self decimalElement].numberValue = @((CGFloat) (parsedValue / pow(10, [self decimalElement].fractionDigits)));
+    [self decimalElement].numberValue = @((CGFloat)(parsedValue / pow(10.0, (double)[self decimalElement].fractionDigits)));
 }
 
 - (BOOL)textField:(UITextField *)textField shouldChangeCharactersInRange:(NSRange)range replacementString:(NSString *)replacement {

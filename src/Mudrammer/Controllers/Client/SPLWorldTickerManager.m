@@ -141,7 +141,7 @@
     @weakify(self);
     SPLTimerManager *manager = self.timerManager;
     [manager scheduleRepeatingTimerWithName:tickerIdentifier
-                                   interval:[ticker.interval unsignedIntegerValue]
+                                   interval:(NSTimeInterval)[ticker.interval doubleValue]
                                       block:^{
                                           @strongify(self);
                                           if (self.tickerBlock) {

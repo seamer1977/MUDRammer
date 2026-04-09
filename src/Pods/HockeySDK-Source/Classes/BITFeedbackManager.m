@@ -1131,25 +1131,30 @@ NSString *const kBITFeedbackUpdateAttachmentThumbnail = @"BITFeedbackUpdateAttac
 }
 
 -(void)extractLastPictureFromLibraryAndLaunchFeedback {
+#if __IPHONE_OS_VERSION_MAX_ALLOWED < 260000
   ALAssetsLibrary *library = [[ALAssetsLibrary alloc] init];
-  
+
   [library enumerateGroupsWithTypes:ALAssetsGroupSavedPhotos usingBlock:^(ALAssetsGroup *group, BOOL *stop) {
-    
+
     [group setAssetsFilter:[ALAssetsFilter allPhotos]];
-    
+
     [group enumerateAssetsWithOptions:NSEnumerationReverse usingBlock:^(ALAsset *alAsset, NSUInteger index, BOOL *innerStop) {
-      
+
       if (alAsset) {
         ALAssetRepresentation *representation = [alAsset defaultRepresentation];
         UIImage *latestPhoto = [UIImage imageWithCGImage:[representation fullScreenImage]];
-        
+
         *stop = YES;
         *innerStop = YES;
-        
+
         [self showFeedbackComposeViewWithPreparedItems:@[latestPhoto]];
       }
     }];
   } failureBlock: nil];
+#else
+  // AssetsLibrary is obsoleted; fall back to a plain screenshot-based report.
+  [self showFeedbackComposeViewWithGeneratedScreenshot];
+#endif
 }
 
 - (void)screenshotTripleTap:(UITapGestureRecognizer *)tapRecognizer {

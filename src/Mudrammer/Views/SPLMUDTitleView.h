@@ -16,6 +16,7 @@
 @interface SPLMUDTitleView : UIView
 
 - (instancetype) initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 /**
  *  Set or update the MSSP data available.

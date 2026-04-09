@@ -11,13 +11,27 @@
     @import UIKit;
 
     // Pods
-    #import <SPLCore.h>
-    #import <SSDataSources.h>
-    #import <SSOperations.h>
-    #import <ARAnalytics.h>
-    #import <FBKVOController.h>
-    #import <BlocksKit+MessageUI.h>
-    #import <BlocksKit.h>
+    #if __has_include(<SPLCore.h>)
+        #import <SPLCore.h>
+    #endif
+    #if __has_include(<SSDataSources.h>)
+        #import <SSDataSources.h>
+    #endif
+    #if __has_include(<SSOperations.h>)
+        #import <SSOperations.h>
+    #endif
+    #if __has_include(<ARAnalytics.h>)
+        #import <ARAnalytics.h>
+    #endif
+    #if __has_include(<FBKVOController.h>)
+        #import <FBKVOController.h>
+    #endif
+    #if __has_include(<BlocksKit+MessageUI.h>)
+        #import <BlocksKit+MessageUI.h>
+    #endif
+    #if __has_include(<BlocksKit.h>)
+        #import <BlocksKit.h>
+    #endif
     #import <Availability.h>
 
     // Categories

@@ -19,6 +19,9 @@
 #import <IFTTTSplashView.h>
 #import "SSWelcomeViewController.h"
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
 @interface SSClientContainer ()
 
 @property (nonatomic, strong) FBKVOController *kvoController;
@@ -181,6 +184,17 @@
         return;
 
     dispatch_async(dispatch_get_main_queue(), ^{
+        // If the world list/editor is currently presented (e.g. user is adding a world),
+        // don't hijack the flow by switching worlds underneath and dismissing UI.
+        UIViewController *presented = self.presentedViewController;
+        if ([presented isKindOfClass:[UINavigationController class]]) {
+            UIViewController *top = ((UINavigationController *)presented).topViewController;
+            if ([top isKindOfClass:NSClassFromString(@"SSWorldListViewController")] ||
+                [top isKindOfClass:NSClassFromString(@"SSWorldEditViewController")]) {
+                return;
+            }
+        }
+
         World *w = [World existingObjectWithId:newWorld
                                      inContext:[NSManagedObjectContext MR_defaultContext]];
 
@@ -188,10 +202,11 @@
             return;
 
         NSInteger currentClient = [[SSClientContainer worldDisplayDrawer] selectedIndex];
+        BOOL shouldConnectAfterUpdate = [[NSUserDefaults standardUserDefaults] boolForKey:kPrefConnectOnStartup];
 
         void (^WorldChangeBlock)() = ^{
             [[[SSClientContainer worldDisplayDrawer] clientAtIndex:currentClient] updateCurrentWorld:newWorld
-                                                                                  connectAfterUpdate:YES];
+                                                                                  connectAfterUpdate:shouldConnectAfterUpdate];
         };
 
         SSClientViewController *client = [[SSClientContainer worldDisplayDrawer] currentVisibleClient];
@@ -222,3 +237,5 @@
 }
 
 @end
+
+#pragma clang diagnostic pop

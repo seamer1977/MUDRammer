@@ -222,12 +222,12 @@ NSInteger PointsToDegree( CGPoint a, CGPoint b, CGPoint c )
 
     // 0 to 360, 0 at N !
 
-    CGFloat sectorWidth = 360.0f / sectors,
+    CGFloat sectorWidth = 360.0f / (CGFloat)sectors,
             halfSector  = sectorWidth / 2.0f;
 
     deg = (deg + (NSInteger)SPLFloat_floor(halfSector)) % 360;
 
-    return (NSUInteger) SPLFloat_floor( deg / sectorWidth );
+    return (NSUInteger)SPLFloat_floor(((CGFloat)deg) / sectorWidth);
 }
 
 #pragma mark - enabling

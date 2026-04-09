@@ -14,6 +14,9 @@
 #import "NSMutableIndexSet+SPLAdditions.h"
 @import CoreText;
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wimplicit-int-float-conversion"
+
 CG_INLINE NSString * SPLStringWithSpaces(NSUInteger numSpaces) {
     NSMutableString *str = [NSMutableString string];
 
@@ -741,3 +744,5 @@ NSUInteger const kLineDeleteAmount = (kMaxLineHistory / 5);
 }
 
 @end
+
+#pragma clang diagnostic pop

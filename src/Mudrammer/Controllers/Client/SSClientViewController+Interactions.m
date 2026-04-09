@@ -14,6 +14,9 @@
 #import "SSWorldDisplayController.h"
 #import "SSMUDToolbar.h"
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
 @implementation SSClientViewController (Interactions)
 
 #pragma mark - TTTAttributedLabelDelegate
@@ -104,3 +107,5 @@
 }
 
 @end
+
+#pragma clang diagnostic pop

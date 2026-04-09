@@ -16,6 +16,7 @@
 @interface SSTextTableView ()
 
 - (SPLTerminalDataSource *)MUDDataSource;
+- (void)commonInit;
 
 - (void) willRotate;
 - (void) didRotate;
@@ -29,7 +30,26 @@
 @implementation SSTextTableView
 
 - (instancetype)initWithFrame:(CGRect)frame {
-    if ((self = [super initWithFrame:frame style:UITableViewStylePlain])) {
+    return [self initWithFrame:frame style:UITableViewStylePlain];
+}
+
+- (instancetype)initWithFrame:(CGRect)frame style:(UITableViewStyle)style {
+    if ((self = [super initWithFrame:frame style:style])) {
+        [self commonInit];
+    }
+
+    return self;
+}
+
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    if ((self = [super initWithCoder:coder])) {
+        [self commonInit];
+    }
+
+    return self;
+}
+
+- (void)commonInit {
 
         // table setup
         self.backgroundColor = [UIColor clearColor];
@@ -62,9 +82,6 @@
                                                  selector:@selector(didRotate)
                                                      name:UIApplicationDidChangeStatusBarOrientationNotification
                                                    object:nil];
-    }
-
-    return self;
 }
 
 - (void)dealloc {

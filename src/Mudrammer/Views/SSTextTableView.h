@@ -10,8 +10,11 @@
 
 @interface SSTextTableView : UITableView <UIScrollViewAccessibilityDelegate>
 
-// Specify a frame.
-- (instancetype) initWithFrame:(CGRect)frame NS_DESIGNATED_INITIALIZER;
+// Default initializer (uses UITableViewStylePlain).
+- (instancetype)initWithFrame:(CGRect)frame;
+
+- (instancetype)initWithFrame:(CGRect)frame style:(UITableViewStyle)style NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 // Scrolling to bottom
 - (void) scrollToBottom;

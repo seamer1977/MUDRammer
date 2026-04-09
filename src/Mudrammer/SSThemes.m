@@ -11,6 +11,9 @@
 #import "SSSettingsViewController.h"
 #import "SSMudHistoryControl.h"
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
 @interface SSThemes ()
 
 - (instancetype) init;
@@ -554,3 +557,5 @@
 }
 
 @end
+
+#pragma clang diagnostic pop

@@ -21,7 +21,12 @@
 #import "SSWorldListViewController.h"
 #import "SSWorldDisplayController.h"
 #import "JSQSystemSoundPlayer+SSAdditions.h"
-#import <UserVoice.h>
+#if __has_include(<UserVoice.h>)
+    #import <UserVoice.h>
+    #define MUD_HAS_USERVOICE 1
+#else
+    #define MUD_HAS_USERVOICE 0
+#endif
 #import <Masonry.h>
 #import "SPLWorldTickerManager.h"
 #import "SPLMUDTitleView.h"
@@ -31,6 +36,9 @@
 #import "SSTGAEditor.h"
 #import "SPLHandoffWebViewController.h"
 #import "SPLTimerManager.h"
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 
 #define kObservedProperties         @[ kThemeFontSize, kThemeFontName ]
 
@@ -656,8 +664,10 @@ typedef void (^SPLSettingsCloseBlock) (void);
             [[UIApplication sharedApplication] setStatusBarStyle:UIStatusBarStyleDefault animated:YES];
         }
 
-        [UserVoice setDelegate:self];
-        [UserVoice presentUserVoiceInterfaceForParentViewController:self];
+        #if MUD_HAS_USERVOICE
+            [UserVoice setDelegate:self];
+            [UserVoice presentUserVoiceInterfaceForParentViewController:self];
+        #endif
     }];
 }
 
@@ -1263,3 +1273,5 @@ typedef void (^SPLSettingsCloseBlock) (void);
 }
 
 @end
+
+#pragma clang diagnostic pop

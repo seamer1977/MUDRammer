@@ -19,6 +19,7 @@
 
 - (instancetype) initWithFrame:(CGRect)frame
                  textContainer:(NSTextContainer *)textContainer NS_DESIGNATED_INITIALIZER;
+- (instancetype)initWithCoder:(NSCoder *)coder NS_DESIGNATED_INITIALIZER;
 
 @property (nonatomic, readonly) CGSize currentContentSize;
 

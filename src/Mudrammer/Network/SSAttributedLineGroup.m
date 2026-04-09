@@ -111,8 +111,13 @@
     SSAttributedLineGroupItem *groupLine = [SSAttributedLineGroupItem new];
     groupLine.line = [string mutableCopy];
 
+    NSString *rawString = [string string] ?: @"";
+    if ([rawString length] == 0) {
+        return groupLine;
+    }
+
     BOOL endsInNewLine = [[NSCharacterSet newlineCharacterSet] characterIsMember:
-                          [[string string] characterAtIndex:([[string string] length] - 1)]];
+                          [rawString characterAtIndex:(rawString.length - 1)]];
 
     if (endsInNewLine) {
         [groupLine.line deleteCharactersInRange:NSMakeRange(groupLine.line.length - 1, 1)];

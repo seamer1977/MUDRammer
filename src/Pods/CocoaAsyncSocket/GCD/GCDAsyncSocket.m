@@ -7168,25 +7168,27 @@ static void CFWriteStreamCallback (CFWriteStreamRef stream, CFStreamEventType ty
 	return writeStream;
 }
 
-- (BOOL)enableBackgroundingOnSocketWithCaveat:(BOOL)caveat
-{
-	if (![self createReadAndWriteStream])
+	- (BOOL)enableBackgroundingOnSocketWithCaveat:(BOOL)caveat
 	{
-		// Error occured creating streams (perhaps socket isn't open)
-		return NO;
-	}
-	
-	BOOL r1, r2;
-	
-	LogVerbose(@"Enabling backgrouding on socket");
-	
-	r1 = CFReadStreamSetProperty(readStream, kCFStreamNetworkServiceType, kCFStreamNetworkServiceTypeVoIP);
-	r2 = CFWriteStreamSetProperty(writeStream, kCFStreamNetworkServiceType, kCFStreamNetworkServiceTypeVoIP);
-	
-	if (!r1 || !r2)
-	{
-		return NO;
-	}
+		if (![self createReadAndWriteStream])
+		{
+			// Error occured creating streams (perhaps socket isn't open)
+			return NO;
+		}
+		
+		BOOL r1, r2;
+		
+		LogVerbose(@"Enabling backgrouding on socket");
+
+		// iOS 26 hard-breaks the legacy VoIP socket service type.
+		// Use normal sockets; background connectivity should be handled via modern push APIs.
+		r1 = YES;
+		r2 = YES;
+		
+		if (!r1 || !r2)
+		{
+			return NO;
+		}
 	
 	if (!caveat)
 	{

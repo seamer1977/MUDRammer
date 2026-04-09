@@ -8,6 +8,9 @@
 
 @import UIKit;
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
 @interface SPLNotificationManager : NSObject
 
 // Uses the iOS 8+ system
@@ -25,7 +28,7 @@
 // Handle a local notification action
 - (void) handleActionWithIdentifier:(NSString *)identifier
                forLocalNotification:(UILocalNotification *)notification
-                         completion:(void (^)())completion;
+                         completion:(void (^)(void))completion;
 
 // Ask for local notification permissions (iOS 8+)
 - (void) registerForLocalNotifications;
@@ -34,3 +37,5 @@
 - (void) scheduleTimeoutNotification;
 
 @end
+
+#pragma clang diagnostic pop

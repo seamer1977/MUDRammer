@@ -37,7 +37,7 @@
         return [NSString stringWithFormat:@"%@ hours", @(SPLFloat_round((CGFloat)interval / (60 * 60)))];
     } else {
         NSInteger days = (NSInteger)SPLFloat_floor((CGFloat)interval / (60 * 60 * 24));
-        NSInteger hours = (NSInteger)SPLFloat_floor(((CGFloat)interval - (days * 60 * 60 * 24)) / (60 * 60));
+        NSInteger hours = (NSInteger)SPLFloat_floor(((CGFloat)interval - ((CGFloat)days * 60.0f * 60.0f * 24.0f)) / (60.0f * 60.0f));
         NSMutableString *str = [NSMutableString string];
 
         if (days > 0) {

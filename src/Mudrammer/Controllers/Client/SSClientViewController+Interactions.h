@@ -9,7 +9,13 @@
 #import "SSClientViewController.h"
 #import <JTSImageViewController.h>
 #import <TTTAttributedLabel.h>
-#import <UserVoice.h>
+#if __has_include(<UserVoice.h>)
+    #import <UserVoice.h>
+    #define MUD_HAS_USERVOICE 1
+#else
+    #define MUD_HAS_USERVOICE 0
+    @protocol UVDelegate;
+#endif
 #import "SSConnectButton.h"
 
 @interface SSClientViewController (Interactions) <

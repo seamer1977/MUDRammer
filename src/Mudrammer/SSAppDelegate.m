@@ -8,12 +8,34 @@
 
 #import "SSAppDelegate.h"
 #import "SSClientContainer.h"
-#import <UserVoice.h>
 #import "SSRadialControl.h"
 #import "SSWorldDisplayController.h"
 #import <IFTTTSplashView.h>
-#import <HockeySDK.h>
-#import <Keys/MudrammerKeys.h>
+
+#if __has_include(<UserVoice.h>)
+    #import <UserVoice.h>
+    #define MUD_HAS_USERVOICE 1
+#else
+    #define MUD_HAS_USERVOICE 0
+#endif
+
+#if __has_include(<HockeySDK.h>)
+    #import <HockeySDK.h>
+    #define MUD_HAS_HOCKEY 1
+#else
+    #define MUD_HAS_HOCKEY 0
+#endif
+
+#if __has_include(<Keys/MudrammerKeys.h>)
+    #import <Keys/MudrammerKeys.h>
+    #define MUD_HAS_KEYS 1
+#else
+    #define MUD_HAS_KEYS 0
+    @interface MudrammerKeys : NSObject
+    @end
+    @implementation MudrammerKeys
+    @end
+#endif
 
 @interface SSAppDelegate ()
 + (void) setupCoreData;
@@ -76,16 +98,20 @@
 - (void) ss_willFinishLaunchingWithOptions:(NSDictionary *)options {
     [[IFTTTSplashView sharedSplash] showSplash];
 
-    BITHockeyManager *manager = [BITHockeyManager sharedHockeyManager];
-    [manager.authenticator setIdentificationType:BITAuthenticatorIdentificationTypeAnonymous];
-    [manager.crashManager setCrashManagerStatus:BITCrashManagerStatusAutoSend];
-
     MudrammerKeys *keys = [MudrammerKeys new];
 
-    [ARAnalytics setupWithAnalytics:@{
-          ARHockeyAppBetaID   : keys.hOCKEYBETA_KEY,
-          ARHockeyAppLiveID   : keys.hOCKEYLIVE_KEY,
-    }];
+    #if MUD_HAS_HOCKEY
+        BITHockeyManager *manager = [BITHockeyManager sharedHockeyManager];
+        [manager.authenticator setIdentificationType:BITAuthenticatorIdentificationTypeAnonymous];
+        [manager.crashManager setCrashManagerStatus:BITCrashManagerStatusAutoSend];
+    #endif
+
+    #if __has_include(<ARAnalytics.h>) && MUD_HAS_KEYS
+        [ARAnalytics setupWithAnalytics:@{
+              ARHockeyAppBetaID   : [keys valueForKey:@"hOCKEYBETA_KEY"] ?: @"",
+              ARHockeyAppLiveID   : [keys valueForKey:@"hOCKEYLIVE_KEY"] ?: @"",
+        }];
+    #endif
 
     [self.class setupCoreData];
 
@@ -93,15 +119,17 @@
 
     [SSThemes sharedThemer]; // UIAppearance™ Inside®
 
-    // uservoice
-    UVConfig *uvconfig = [UVConfig configWithSite:keys.uSERVOICE_FORUM_SITE];
-    uvconfig.forumId = keys.uSERVOICE_FORUM_ID.integerValue;
-    uvconfig.customFields = @{
-        @"Version" : [NSString stringWithFormat:@"%@ (%@)",
-                      [UIApplication applicationVersion],
-                      [UIApplication applicationBuild]],
-    };
-    [UserVoice initialize:uvconfig];
+    #if MUD_HAS_USERVOICE && MUD_HAS_KEYS
+        // uservoice
+        UVConfig *uvconfig = [UVConfig configWithSite:[keys valueForKey:@"uSERVOICE_FORUM_SITE"]];
+        uvconfig.forumId = [[keys valueForKey:@"uSERVOICE_FORUM_ID"] integerValue];
+        uvconfig.customFields = @{
+            @"Version" : [NSString stringWithFormat:@"%@ (%@)",
+                          [UIApplication applicationVersion],
+                          [UIApplication applicationBuild]],
+        };
+        [UserVoice initialize:uvconfig];
+    #endif
 
     self.idleTimerDisabled = YES;
     self.applicationSupportsShakeToEdit = NO;
@@ -127,7 +155,7 @@
              kPrefLocalEcho             : @YES,
              kPrefAutocorrect           : @NO,
              kPrefMoveControl           : @(SSRadialControlPositionRight),
-             kPrefConnectOnStartup      : @YES,
+             kPrefConnectOnStartup      : @NO,
              kPrefStringEncoding        : @"ASCII",
              kPrefKeyboardStyle         : @YES,
              kPrefRadialControl         : @(SSRadialControlPositionLeft),
@@ -180,7 +208,7 @@ didRegisterUserNotificationSettings:(UIUserNotificationSettings *)notificationSe
 - (void)application:(UIApplication *)application
 handleActionWithIdentifier:(NSString *)identifier
 forLocalNotification:(UILocalNotification *)notification
-  completionHandler:(void (^)())completionHandler {
+  completionHandler:(void (^)(void))completionHandler {
     [self.notificationObserver handleActionWithIdentifier:identifier
                                      forLocalNotification:notification
                                                completion:completionHandler];

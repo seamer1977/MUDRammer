@@ -13,6 +13,9 @@
 #import <Masonry.h>
 #import "SPLCheckMarkView.h"
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
 CGFloat const kWorldHeaderHeight = 20.0f;
 CGFloat const kWorldDisplayWidth = 220;
 static NSUInteger const kAddWorldRowId = 1337;
@@ -33,6 +36,7 @@ typedef NS_ENUM(NSUInteger, SPLClientStatus) {
 @property (nonatomic, strong) FBKVOController *kvoController;
 
 - (void) closeWorldPicker;
+- (void)presentWorldPickerWithCompletion:(WorldPickerSelectionBlock)pickblock;
 
 // Client status
 - (void) updateWorldStatusButtons;
@@ -113,6 +117,8 @@ typedef NS_ENUM(NSUInteger, SPLClientStatus) {
 
             if ([object isKindOfClass:[NSNumber class]]) {
                 cell.textLabel.text = NSLocalizedString(@"ADD_CONNECTION", @"Add Connection");
+                cell.textLabel.textAlignment = NSTextAlignmentLeft;
+                cell.textLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
                 cell.imageView.image = [SPLImagesCatalog worldAddImage];
             } else {
                 SSClientViewController *client = [self clientAtIndex:indexPath.row];
@@ -167,7 +173,7 @@ forHeaderFooterViewReuseIdentifier:[SSBaseHeaderFooterView identifier]];
     return YES;
 }
 
-- (NSUInteger)supportedInterfaceOrientations {
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations {
     return UIInterfaceOrientationMaskAll;
 }
 
@@ -241,46 +247,20 @@ forHeaderFooterViewReuseIdentifier:[SSBaseHeaderFooterView identifier]];
         [tableView reloadRowsAtIndexPaths:rows
                          withRowAnimation:UITableViewRowAnimationFade];
 
-    } else {
+	    } else {
 
-        @weakify(self);
+	        @weakify(self);
 
-        WorldPickerSelectionBlock pickblock = ^(NSManagedObjectID *pickedWorld) {
-            @strongify(self);
-            if ([[UIDevice currentDevice] isIPad]) {
-                [self.popover dismissPopoverAnimated:YES];
-                [self addClientWithWorld:pickedWorld];
-            } else {
-                [[SSClientContainer sharedClientContainer] dismissViewControllerAnimated:YES
-                                                                              completion:^{
-                                                                                  [self addClientWithWorld:pickedWorld];
-                                                                              }];
-            }
-        };
-
-        SSWorldListViewController *picker = [SSWorldListViewController worldPickerViewControllerWithCompletion:pickblock];
-        UINavigationController *nav = [picker wrappedNavigationController];
-        //nav.delegate = self;
-
-        if( [[UIDevice currentDevice] isIPad] ) {
-            _popover = [[UIPopoverController alloc] initWithContentViewController:nav];
-            //_popoverController.delegate = self;
-            _popover.popoverContentSize = [picker preferredContentSize];
-
-            [_popover presentPopoverFromRect:[tableView rectForRowAtIndexPath:indexPath]
-                                                inView:tableView
-                              permittedArrowDirections:UIPopoverArrowDirectionAny
-                                              animated:YES];
-        } else {
-            picker.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel
-                                                                                                    target:self
-                                                                                                    action:@selector(closeWorldPicker)];
-            [[SSClientContainer sharedClientContainer] presentViewController:nav
-                                                                    animated:YES
-                                                                  completion:nil];
-        }
-    }
-}
+	        WorldPickerSelectionBlock pickblock = ^(NSManagedObjectID *pickedWorld) {
+	            @strongify(self);
+	            [[SSClientContainer sharedClientContainer] dismissViewControllerAnimated:YES
+	                                                                          completion:^{
+	                                                                              [self addClientWithWorld:pickedWorld];
+	                                                                          }];
+	        };
+	        [self presentWorldPickerWithCompletion:pickblock];
+	    }
+	}
 
 #pragma mark - Client management
 
@@ -313,28 +293,28 @@ forHeaderFooterViewReuseIdentifier:[SSBaseHeaderFooterView identifier]];
 
 - (void)addClientWithWorld:(NSManagedObjectID *)worldId {
 
-    SSClientViewController *newClient = [SSClientViewController client];
+	    SSClientViewController *newClient = [SSClientViewController client];
     newClient.delegate = self;
     UINavigationController *nav = [newClient wrappedNavigationController];
     nav.delegate = newClient;
     nav.navigationBar.translucent = NO;
 
-    BOOL isFirstWorld = [self numberOfClients] == 0;
+	    BOOL isFirstWorld = [self numberOfClients] == 0;
+	    BOOL shouldConnectAfterUpdate = [[NSUserDefaults standardUserDefaults] boolForKey:kPrefConnectOnStartup];
 
-    if (!worldId) {
-        World *defaultWorld = [World defaultWorldInContext:[NSManagedObjectContext MR_defaultContext]];
+	    if (!worldId) {
+	        World *defaultWorld = [World defaultWorldInContext:[NSManagedObjectContext MR_defaultContext]];
 
-        if (defaultWorld)
-            worldId = [defaultWorld objectID];
-    }
+	        if (defaultWorld && !isFirstWorld)
+	            worldId = [defaultWorld objectID];
+	    }
 
-    if (!worldId) {
-        DLog(@"**** no default world");
-    } else {
-        [newClient updateCurrentWorld:worldId
-                   connectAfterUpdate:[[NSUserDefaults standardUserDefaults]
-                                       boolForKey:kPrefConnectOnStartup]];
-    }
+	    if (!worldId) {
+	        DLog(@"**** no default world");
+	    } else {
+	        [newClient updateCurrentWorld:worldId
+	                   connectAfterUpdate:shouldConnectAfterUpdate];
+	    }
 
     NSMutableArray *reloadRows = [NSMutableArray new];
 
@@ -363,11 +343,40 @@ forHeaderFooterViewReuseIdentifier:[SSBaseHeaderFooterView identifier]];
                               withRowAnimation:UITableViewRowAnimationFade];
     }
 
-    [SSClientContainer sharedClientContainer].centerPanel = nav;
+	    [SSClientContainer sharedClientContainer].centerPanel = nav;
 
-    [self updateWorldStatusButtons];
+	    [self updateWorldStatusButtons];
 
-    [[SSClientContainer sharedClientContainer] closeDrawerAnimated:!isFirstWorld];
+	    [[SSClientContainer sharedClientContainer] closeDrawerAnimated:!isFirstWorld];
+
+	    if (isFirstWorld && !worldId) {
+	        @weakify(self);
+	        WorldPickerSelectionBlock pickblock = ^(NSManagedObjectID *pickedWorld) {
+	            @strongify(self);
+	            [[SSClientContainer sharedClientContainer] dismissViewControllerAnimated:YES
+	                                                                          completion:^{
+	                                                                              [newClient updateCurrentWorld:pickedWorld
+	                                                                                         connectAfterUpdate:shouldConnectAfterUpdate];
+	                                                                              [self updateWorldStatusButtons];
+	                                                                              [self.tableView reloadSections:[NSIndexSet indexSetWithIndex:0]
+	                                                                                            withRowAnimation:UITableViewRowAnimationFade];
+	                                                                          }];
+	        };
+
+	        [self presentWorldPickerWithCompletion:pickblock];
+	    }
+	}
+
+- (void)presentWorldPickerWithCompletion:(WorldPickerSelectionBlock)pickblock {
+	    SSWorldListViewController *picker = [SSWorldListViewController worldPickerViewControllerWithCompletion:pickblock];
+	    UINavigationController *nav = [picker wrappedNavigationController];
+
+	    picker.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel
+	                                                                                            target:self
+	                                                                                            action:@selector(closeWorldPicker)];
+	    [[SSClientContainer sharedClientContainer] presentViewController:nav
+	                                                            animated:YES
+	                                                          completion:nil];
 }
 
 - (void)removeClientAtIndex:(NSInteger)index {
@@ -603,3 +612,5 @@ forHeaderFooterViewReuseIdentifier:[SSBaseHeaderFooterView identifier]];
 }
 
 @end
+
+#pragma clang diagnostic pop

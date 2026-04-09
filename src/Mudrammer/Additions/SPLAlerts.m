@@ -9,6 +9,9 @@
 #import "SPLAlerts.h"
 #import <BlocksKit+UIKit.h>
 
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+
 @implementation UIViewController (SPLAlerts)
 
 - (instancetype)SPLFrontViewController {
@@ -166,3 +169,5 @@
 }
 
 @end
+
+#pragma clang diagnostic pop

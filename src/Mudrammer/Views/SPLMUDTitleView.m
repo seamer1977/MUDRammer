@@ -11,6 +11,7 @@
 
 @interface SPLMUDTitleView ()
 
+- (void)commonInit;
 @property (nonatomic, strong) UILabel *titleLabel;
 @property (nonatomic, strong) UIButton *MSSPButton;
 
@@ -20,40 +21,51 @@
 
 - (instancetype)initWithFrame:(CGRect)frame {
     if ((self = [super initWithFrame:frame])) {
-
-        _titleLabel = [UILabel new];
-        self.titleLabel.font = [UIFont boldSystemFontOfSize:([[UIDevice currentDevice] isIPad]
-                                                             ? 18.0f
-                                                             : 16.0f)];
-        self.titleLabel.shadowColor = [UIColor darkTextColor];
-        self.titleLabel.shadowOffset = CGSizeMake(0, 1);
-        self.titleLabel.textColor = [UIColor whiteColor];
-        self.titleLabel.backgroundColor = [UIColor clearColor];
-        self.titleLabel.textAlignment = NSTextAlignmentCenter;
-        [self addSubview:self.titleLabel];
-        [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-            make.edges.equalTo(self);
-        }];
-
-        _MSSPButton = [UIButton buttonWithType:UIButtonTypeSystem];
-        self.MSSPButton.layer.cornerRadius = 4.f;
-        self.MSSPButton.layer.borderWidth = 1.f;
-        self.MSSPButton.layer.borderColor = [UIColor whiteColor].CGColor;
-        [self.MSSPButton setTitle:NSLocalizedString(@"SERVER_STATUS", nil)
-                         forState:UIControlStateNormal];
-        [self.MSSPButton.titleLabel setFont:[UIFont systemFontOfSize:13.f]];
-
-        @weakify(self);
-        [self.MSSPButton bk_addEventHandler:^(id sender) {
-            @strongify(self);
-            if (self.MSSPButtonBlock) {
-                self.MSSPButtonBlock();
-            }
-        }
-                           forControlEvents:UIControlEventTouchUpInside];
+        [self commonInit];
     }
 
     return self;
+}
+
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    if ((self = [super initWithCoder:coder])) {
+        [self commonInit];
+    }
+
+    return self;
+}
+
+- (void)commonInit {
+    _titleLabel = [UILabel new];
+    self.titleLabel.font = [UIFont boldSystemFontOfSize:([[UIDevice currentDevice] isIPad]
+                                                         ? 18.0f
+                                                         : 16.0f)];
+    self.titleLabel.shadowColor = [UIColor darkTextColor];
+    self.titleLabel.shadowOffset = CGSizeMake(0, 1);
+    self.titleLabel.textColor = [UIColor whiteColor];
+    self.titleLabel.backgroundColor = [UIColor clearColor];
+    self.titleLabel.textAlignment = NSTextAlignmentCenter;
+    [self addSubview:self.titleLabel];
+    [self.titleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.edges.equalTo(self);
+    }];
+
+    _MSSPButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    self.MSSPButton.layer.cornerRadius = 4.f;
+    self.MSSPButton.layer.borderWidth = 1.f;
+    self.MSSPButton.layer.borderColor = [UIColor whiteColor].CGColor;
+    [self.MSSPButton setTitle:NSLocalizedString(@"SERVER_STATUS", nil)
+                     forState:UIControlStateNormal];
+    [self.MSSPButton.titleLabel setFont:[UIFont systemFontOfSize:13.f]];
+
+    @weakify(self);
+    [self.MSSPButton bk_addEventHandler:^(id sender) {
+        @strongify(self);
+        if (self.MSSPButtonBlock) {
+            self.MSSPButtonBlock();
+        }
+    }
+                       forControlEvents:UIControlEventTouchUpInside];
 }
 
 - (void)setTitle:(NSString *)title {
